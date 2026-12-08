@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로스트 잠봉 염지액 계산기</title>
+<style>
+  :root { --ink:#222; --soft:#6b6b6b; --line:#e6e0d6; --bg:#fbf8f3; --accent:#b4432c; --hl:#fff6c9; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; font-size:18px; line-height:1.5; word-break:keep-all; }
+  main { max-width:560px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:24px; margin:4px 0 2px; }
+  .sub { color:var(--soft); margin:0 0 18px; font-size:16px; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  label { display:block; font-weight:700; margin-bottom:8px; }
+  .row { display:flex; align-items:center; gap:8px; }
+  .step { width:52px; height:52px; font-size:26px; border:1px solid var(--line); background:#f4efe6; border-radius:10px; color:var(--ink); }
+  input { flex:1; min-width:0; height:52px; font-size:28px; font-weight:700; text-align:center; border:2px solid var(--accent); border-radius:10px; color:var(--ink); }
+  .unit { font-size:22px; font-weight:700; }
+  .quick { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .quick { flex-wrap:nowrap; }
+  .quick button { flex:1; min-width:0; padding:0 4px; height:44px; font-size:17px; border:1px solid var(--line); background:#fff; border-radius:999px; color:var(--ink); }
+  .quick button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:12px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.n { text-align:right; font-weight:700; font-size:21px; white-space:nowrap; background:var(--hl); padding-right:10px; }
+  td small { display:block; color:var(--soft); font-size:14px; }
+  tr.total td { border-bottom:none; font-weight:700; }
+  .key { display:flex; justify-content:space-between; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--line); }
+  .key:last-child { border-bottom:none; }
+  .key b { font-size:21px; }
+  .warn { background:#fdeeea; border:1px solid #f1c3b8; border-radius:12px; padding:12px 14px; font-size:16px; margin-bottom:16px; }
+  ol { padding-left:22px; margin:0; } li { margin-bottom:6px; }
+  h2 { font-size:19px; margin:0 0 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>로스트 잠봉 염지액</h1>
+  <p class="sub">고기 무게만 바꾸면 재료 양이 자동으로 바뀌어요.</p>
+
+  <div class="box">
+    <label for="kg">고기 무게</label>
+    <div class="row">
+      <button class="step" id="minus" aria-label="0.5kg 줄이기">−</button>
+      <input id="kg" type="number" inputmode="decimal" min="0" step="0.1" value="1">
+      <span class="unit">kg</span>
+      <button class="step" id="plus" aria-label="0.5kg 늘리기">+</button>
+    </div>
+    <div class="quick" id="quick">
+      <button data-v="0.5">0.5kg</button><button data-v="1">1kg</button><button data-v="2">2kg</button><button data-v="3">3kg</button><button data-v="5">5kg</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="key"><span>만들 염지액 (고기 무게만큼)</span><b id="brine"></b></div>
+    <div class="key"><span>고기에 주사할 양 (고기 무게의 25%)</span><b id="inject"></b></div>
+  </div>
+
+  <div class="box">
+    <h2>재료</h2>
+    <table><tbody id="list"></tbody></table>
+  </div>
+
+  <div class="warn">아질산나트륨과 아스코르빈산은 아주 적은 양이라 꼭 0.01g까지 재는 정밀 저울로 재 주세요. 아질산나트륨은 많이 넣으면 위험해요.</div>
+
+  <div class="box">
+    <h2>피클링 스파이스액 만들기 (1리터)</h2>
+    <ol>
+      <li>피클링 스파이스 30g을 냄비에 볶아요.</li>
+      <li>향이 나면 물 1리터를 붓고 끓여요.</li>
+      <li>끓어오르면 불을 줄이고 10분 더 끓여요.</li>
+      <li>식힌 뒤 찌꺼기를 걸러 병에 담아 차갑게 둬요.</li>
+    </ol>
+  </div>
+
+  <div class="box">
+    <h2>염지 순서</h2>
+    <ol>
+      <li>차가운 정제수와 피클링 스파이스액을 섞고, 나머지 재료를 넣어 완전히 녹여요.</li>
+      <li>염지 주사기로 고기 속에 2~3cm 간격으로 주사해요(위의 "주사할 양"만큼).</li>
+      <li>남은 염지액에 고기가 잠기게 붓고 24~36시간 염지해요.</li>
+    </ol>
+  </div>
+</main>
+<script>
+const ITEMS = [
+  ["정제수", 800, ""],
+  ["피클링 스파이스액", 200, "위 방법으로 만든 것"],
+  ["소금 (정제염 99%)", 35, ""],
+  ["아질산나트륨", 2.9, "0.16~0.22%"],
+  ["복합인산염", 5, "0.3~0.5%"],
+  ["포도당", 8, ""],
+  ["매기 치킨육수 (복합조미료)", 4, ""],
+  ["아스코르빈산 (비타민C)", 0.05, ""],
+];
+const kgEl = document.getElementById("kg");
+const fmt = (g) => {
+  if (g >= 100) return Math.round(g).toLocaleString("ko-KR") + " g";
+  if (g >= 10) return (Math.round(g * 10) / 10).toLocaleString("ko-KR") + " g";
+  return (Math.round(g * 100) / 100).toFixed(2) + " g";
+};
+const fmtW = (g) => g >= 1000 ? (Math.round(g / 10) / 100).toLocaleString("ko-KR") + " kg" : fmt(g);
+function render() {
+  const kg = Math.max(0, parseFloat(kgEl.value) || 0);
+  const total = ITEMS.reduce((s, [, g]) => s + g, 0);
+  document.getElementById("list").innerHTML = ITEMS.map(([name, g, note]) =>
+    `<tr><td>${name}${note ? `<small>${note}</small>` : ""}</td><td class="n">${fmt(g * kg)}</td></tr>`).join("") +
+    `<tr class="total"><td>합계</td><td class="n">${fmt(total * kg)}</td></tr>`;
+  document.getElementById("brine").textContent = fmtW(1000 * kg);
+  document.getElementById("inject").textContent = fmtW(250 * kg);
+  document.querySelectorAll("#quick button").forEach(b => b.classList.toggle("on", parseFloat(b.dataset.v) === kg));
+}
+const setKg = (v) => { kgEl.value = Math.max(0, Math.round(v * 10) / 10); render(); };
+kgEl.addEventListener("input", render);
+document.getElementById("minus").onclick = () => setKg((parseFloat(kgEl.value) || 0) - 0.5);
+document.getElementById("plus").onclick = () => setKg((parseFloat(kgEl.value) || 0) + 0.5);
+document.getElementById("quick").onclick = (e) => { if (e.target.dataset.v) setKg(parseFloat(e.target.dataset.v)); };
+render();
+</script>
+</body>
+</html>
